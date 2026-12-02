@@ -1,0 +1,5 @@
+3D models: sedan.glb, hatchback.glb, suv.glb
+Source: Innerscene 3D Parts Library (unbranded generic vehicles)
+License: CC0 1.0 Universal (public domain) - https://creativecommons.org/publicdomain/zero/1.0/
+Obtained from the Wenhuaren5/car-dna repository (public/models), which documents the CC0 origin.
+No attribution is required; credit is given here as a courtesy.

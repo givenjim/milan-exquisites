@@ -1,4 +1,70 @@
+import { useEffect, useRef, useState } from 'react'
 import { PHONE_WA } from '../data.js'
+import { reduce } from '../lib/draw.js'
+
+const L1 = 'Drive'
+const L2 = 'exquisite'
+const TOTAL = L1.length + L2.length + 1
+
+// types "Drive exquisite." then deletes it and starts over, forever
+function Typewriter() {
+  const [n, setN] = useState(reduce ? TOTAL : 0)
+  const [busy, setBusy] = useState(true)
+  const host = useRef(null)
+  useEffect(() => {
+    if (reduce) return
+    let t = 0, cur = 0, dir = 1, on = false, dead = false
+    const tick = () => {
+      if (dead || !on) return
+      cur += dir
+      setN(cur)
+      let wait
+      if (dir === 1) {
+        if (cur >= TOTAL) { dir = -1; setBusy(false); wait = 2800 }
+        else { setBusy(true); wait = 105 + Math.random() * 70 + (cur === L1.length ? 160 : 0) }
+      } else {
+        if (cur <= 0) { dir = 1; setBusy(false); wait = 750 }
+        else { setBusy(true); wait = 48 }
+      }
+      t = setTimeout(tick, wait)
+    }
+    const io = new IntersectionObserver(
+      (es) => {
+        const v = es[0].isIntersecting
+        if (v && !on) { on = true; clearTimeout(t); t = setTimeout(tick, 500) }
+        else if (!v && on) { on = false; clearTimeout(t) }
+      },
+      { threshold: 0.25 }
+    )
+    io.observe(host.current)
+    return () => { dead = true; clearTimeout(t); io.disconnect() }
+  }, [])
+  const a = L1.slice(0, Math.min(n, L1.length))
+  const b = n > L1.length ? L2.slice(0, n - L1.length) : ''
+  const dot = n >= TOTAL
+  const caret = reduce ? null : <i className={'tw-caret' + (busy ? ' busy' : '')} aria-hidden="true"></i>
+  return (
+    <h2 className="display tw" ref={host} aria-label="Drive exquisite.">
+      <span className="tw-ghost" aria-hidden="true">
+        {L1}
+        <br />
+        {L2}
+        <b>.</b>
+      </span>
+      <span className="tw-live" aria-hidden="true">
+        {a}
+        {n > L1.length ? (
+          <>
+            <br />
+            {b}
+            {dot && <b>.</b>}
+          </>
+        ) : null}
+        {caret}
+      </span>
+    </h2>
+  )
+}
 
 export default function VisitSection({ go }) {
   return (
@@ -80,9 +146,7 @@ export default function VisitSection({ go }) {
           <p className="eyebrow">
             <i></i>Ready when you are
           </p>
-          <h2 className="display">
-            Drive exquisite<b>.</b>
-          </h2>
+          <Typewriter />
           <div className="cta">
             <a className="btn btn-red" href="#quote" onClick={(e) => go(e, 'quote')}>
               Build my quote

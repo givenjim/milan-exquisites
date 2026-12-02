@@ -1,0 +1,48 @@
+/* ---------- Film: 3D rack + water-test sheet ---------- */
+.fl-rack{perspective:1300px;perspective-origin:100% 45%;display:grid;gap:14px;align-content:start}
+.fl-tile{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:6px;height:132px;padding:18px 22px 18px;text-align:left;border-radius:22px;cursor:pointer;
+  border:1px solid var(--line);background:linear-gradient(150deg,rgba(60,110,165,.16),rgba(8,26,46,.55));overflow:hidden;
+  transform-origin:100% 50%;transform:rotateY(18deg) translateX(-10px) scale(.97);opacity:.72;
+  transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .5s,border-color .4s,box-shadow .5s,background .5s}
+.fl-tile:hover{transform:rotateY(8deg) translateX(-4px) scale(.985);opacity:.92}
+.fl-tile.on{transform:rotateY(0) translateX(8px) translateZ(70px) scale(1);opacity:1;border-color:rgba(200,230,255,.65);
+  background:linear-gradient(140deg,rgba(90,150,215,.36),rgba(10,36,62,.7));
+  box-shadow:0 30px 60px -24px #000,0 0 50px -8px rgba(110,175,240,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+.fl-tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);transform:translateX(-130%)}
+.fl-tile.on::after{animation:flsweep 3.6s ease-in-out infinite}
+@keyframes flsweep{0%,45%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.fl-top{display:flex;justify-content:space-between;align-items:baseline}
+.fl-tile .n{font-size:12px;letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+.fl-tile .pr{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fl-tile.on .pr{color:#fff}
+.fl-tile .nm{align-self:center;font-family:var(--display);font-variation-settings:"wdth" 120;font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.2vw,28px);letter-spacing:.02em;line-height:1}
+.fl-strip{position:relative;display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 12px;border-radius:9px;overflow:hidden;
+  border:1px solid rgba(220,240,255,.35);box-shadow:inset 0 0 12px rgba(255,255,255,.12)}
+.fl-strip em{font-style:normal;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.fl-strip .m3{font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--red);padding:2px 7px;border-radius:4px;transform:skewX(-10deg)}
+
+/* stage */
+.fl-stage{position:relative;height:clamp(240px,27vw,330px);perspective:1100px;border-bottom:1px solid var(--line);
+  background:radial-gradient(60% 80% at 50% 55%,rgba(60,125,200,.22),transparent 70%),
+   linear-gradient(rgba(180,212,242,.04) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(180,212,242,.04) 1px,transparent 1px) 0 0/34px 34px,var(--ink-950)}
+.fl-sheet{--tx:8deg;--ty:0deg;--gx:50%;--gy:30%;position:absolute;left:7%;right:7%;top:9%;bottom:12%;border-radius:18px;transform-style:preserve-3d;
+  transform:rotateX(var(--tx)) rotateY(var(--ty));transition:transform .5s cubic-bezier(.2,.75,.2,1);
+  border:1px solid rgba(210,236,255,.7);box-shadow:0 30px 50px -16px #000,0 0 40px -6px rgba(120,185,250,.45);overflow:hidden;animation:flfloat 6s ease-in-out infinite}
+@keyframes flfloat{0%,100%{translate:0 -3px}50%{translate:0 4px}}
+.fl-sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.fl-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--gx) var(--gy),rgba(225,242,255,.2),transparent 60%);mix-blend-mode:screen}
+.fl-peel{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(-120%);animation:flpeel .9s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes flpeel{to{transform:translateX(120%)}}
+.fl-chip{position:absolute;top:12px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(4,12,20,.7);border:1px solid var(--line);backdrop-filter:blur(8px);pointer-events:none}
+.fl-chip.l{left:12px}.fl-chip.r{right:12px;color:var(--film)}
+.fl-stage .slab-tag{left:24px;bottom:16px}
+.film-info{animation:flin .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media (max-width:980px){
+  .fl-rack{perspective:none;grid-template-columns:1fr 1fr}
+  .fl-tile,.fl-tile:hover{transform:none;opacity:.8}
+  .fl-tile.on{transform:none}
+}
+@media (max-width:560px){.fl-rack{grid-template-columns:1fr}.fl-tile{height:116px}}
+@media (prefers-reduced-motion:reduce){.fl-sheet{animation:none}.fl-tile.on::after{animation:none}.fl-peel{display:none}}

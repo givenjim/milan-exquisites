@@ -1,6 +1,6 @@
-export default function Nav({ go }) {
+export default function Nav({ go, active }) {
   const link = (id, label) => (
-    <a href={'#' + id} onClick={(e) => go(e, id)}>
+    <a href={'#' + id} onClick={(e) => go(e, id)} className={active === id ? 'active' : ''} aria-current={active === id ? 'true' : undefined}>
       {label}
     </a>
   )
