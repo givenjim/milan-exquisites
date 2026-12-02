@@ -15,7 +15,8 @@ const GROUPS = [
   '.visit-card',
   '.map',
   '.finale > *',
-  '.foot-logo',
+  '.ft-grid > *',
+  '.ft-mark',
   '.foot',
 ]
 
@@ -44,27 +45,32 @@ export function initReveal() {
   const live = els.filter((el) => el.classList.contains('rv'))
 
   const timers = []
-  const io = new IntersectionObserver(
-    (entries) => {
+  const show = (el) => {
+    el.classList.add('in')
+    if (el.parentElement && el.parentElement.classList.contains('sec-head')) el.parentElement.classList.add('lined')
+    const d = parseFloat(el.style.getPropertyValue('--d')) || 0
+    timers.push(setTimeout(() => { el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); el.style.removeProperty('--x'); el.style.removeProperty('--y') }, (d + 1.4) * 1000))
+  }
+  const mk = (opts) => {
+    const o = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return
-        const el = en.target.__rvEl || en.target
-        io.unobserve(en.target)
-        el.classList.add('in')
-        if (el.parentElement && el.parentElement.classList.contains('sec-head')) el.parentElement.classList.add('lined')
-        const d = parseFloat(el.style.getPropertyValue('--d')) || 0
-        timers.push(setTimeout(() => { el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); el.style.removeProperty('--x'); el.style.removeProperty('--y') }, (d + 1.4) * 1000))
+        o.unobserve(en.target)
+        show(en.target.__rvEl || en.target)
       })
-    },
-    { threshold: 0.1, rootMargin: '0px 0px -7% 0px' }
-  )
+    }, opts)
+    return o
+  }
+  const io = mk({ threshold: 0.1, rootMargin: '0px 0px -7% 0px' })
+  // the footer sits at the very end of the page, so it needs an observer without a bottom inset
+  const ioFoot = mk({ threshold: 0.01 })
   live.forEach((el) => {
     // a fully clipped headline reports zero visibility, so watch its (unclipped) parent instead
     const t = el.matches('.sec-head > h2') ? el.parentElement : el
     if (t !== el) t.__rvEl = el
-    io.observe(t)
+    ;(el.closest('footer') ? ioFoot : io).observe(t)
   })
-  return () => { io.disconnect(); timers.forEach(clearTimeout); live.forEach((el) => el.classList.remove('rv', 'in')) }
+  return () => { io.disconnect(); ioFoot.disconnect(); timers.forEach(clearTimeout); live.forEach((el) => el.classList.remove('rv', 'in')) }
 }
 
 // eased programmatic scroll for in-page links
